@@ -1,0 +1,33 @@
+resource "aws_instance" "tf_ec2_instance" {
+    ami = var.ec2_instance_ami
+    instance_type = var.instance_type
+    key_name = var.ec2_instance_key_pair
+}
+resource "aws_security_group" "this_security_group"{
+    name = var.security_name
+    description = var.security-description
+    vpc_id = var.vpc_id
+dynamic "ingress" {
+    for_each = var.ingrsess_rules
+    content {
+        from_port = ingress.value.from_port
+        to_port = ingress.value.to_port
+        protocol = ingress.value.protocol
+        cidr_blocks = ingress.value.cidr_block
+    }
+}
+dynamic "egress" {
+    for_each = var.egress_rules
+    content {
+      from_port = egress.value.from_port
+      to_port = egress.value.to_port
+      protocol = egress.value.protocol
+      cidr_blocks = egress.value.cidr_block
+    }
+  
+}
+tags= {
+    name = var.security_name
+}
+}
+      
